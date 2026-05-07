@@ -235,5 +235,8 @@ MIT License - 详见 [LICENSE](LICENSE) 文件
 - 发送邮件至: 3029956183@qq.com
 
 ---
+<img width="1856" height="888" alt="image" src="https://github.com/user-attachments/assets/c20cc72e-b482-4fa5-960f-3d8906359684" />
+
+<img width="1851" height="637" alt="image" src="https://github.com/user-attachments/assets/a5d65413-8d52-481d-aacc-9d92feb1fbfd" />
 
 **Made with ❤️ for AIOps**
