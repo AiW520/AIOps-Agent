@@ -1,11 +1,15 @@
-from pydantic import BaseModel, Field
-from typing import Optional, List
 from datetime import datetime
+from typing import List
+from uuid import UUID
+
+from pydantic import BaseModel, Field
+
+from backend.config import MAX_LOG_INPUT_CHARS
 
 
 class LogInput(BaseModel):
-    content: str = Field(..., description="日志内容")
-    source: str = Field(default="manual", description="日志来源: manual / upload")
+    content: str = Field(..., min_length=1, max_length=MAX_LOG_INPUT_CHARS, description="日志内容")
+    source: str = Field(default="manual", pattern="^(manual|upload)$", description="日志来源")
 
 
 class AgentStep(BaseModel):
@@ -25,9 +29,9 @@ class AnalysisResult(BaseModel):
 
 
 class CommandExecute(BaseModel):
-    session_id: str
-    command: str
-    target: str = Field(default="shell", description="shell / docker")
+    session_id: UUID
+    command: str = Field(..., min_length=1, max_length=4096)
+    target: str = Field(default="shell", pattern="^(shell|docker)$", description="shell / docker")
 
 
 class ExecuteResult(BaseModel):

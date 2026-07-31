@@ -3,10 +3,9 @@ import Header from './components/Header.jsx'
 import LogInput from './components/LogInput.jsx'
 import AgentFlow from './components/AgentFlow.jsx'
 import ResultPanel from './components/ResultPanel.jsx'
-import ExecutionPanel from './components/ExecutionPanel.jsx'
 import MonitorPanel from './components/MonitorPanel.jsx'
 import HistoryPanel from './components/HistoryPanel.jsx'
-import { analyzeLogSSE, executeCommand, getMonitorData } from './services/api.js'
+import { analyzeLogSSE, getMonitorData } from './services/api.js'
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('analyze')
@@ -20,7 +19,6 @@ export default function App() {
   const [rootCauses, setRootCauses] = useState([])
   const [solutions, setSolutions] = useState([])
   const [monitorData, setMonitorData] = useState(null)
-  const [executeResults, setExecuteResults] = useState([])
   const abortRef = useRef(null)
 
   useEffect(() => {
@@ -52,7 +50,6 @@ export default function App() {
     setErrors([])
     setRootCauses([])
     setSolutions([])
-    setExecuteResults([])
 
     abortRef.current = analyzeLogSSE(
       logContent,
@@ -107,20 +104,6 @@ export default function App() {
     )
   }, [logContent])
 
-  const handleExecute = async (command, target) => {
-    if (!sessionId) return
-    try {
-      const result = await executeCommand(sessionId, command, target)
-      setExecuteResults((prev) => [...prev, { ...result, timestamp: new Date().toLocaleTimeString() }])
-    } catch (e) {
-      console.error('Execute error:', e)
-      setExecuteResults((prev) => [
-        ...prev,
-        { command, stdout: '', stderr: String(e), exit_code: -1, success: false, timestamp: new Date().toLocaleTimeString() },
-      ])
-    }
-  }
-
   const handleLoadHistory = (record) => {
     setLogContent(record.log_content || '')
     setActiveTab('analyze')
@@ -155,11 +138,7 @@ export default function App() {
                 errors={errors}
                 rootCauses={rootCauses}
                 solutions={solutions}
-                onExecute={handleExecute}
                 analyzing={analyzing}
-              />
-              <ExecutionPanel
-                results={executeResults}
               />
             </div>
           </div>

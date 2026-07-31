@@ -1,9 +1,9 @@
-const API_BASE = 'http://localhost:8001'
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '')
 
 export function analyzeLogSSE(content, onEvent, onError, onDone) {
   const controller = new AbortController()
 
-  fetch(`${API_BASE}/api/analyze`, {
+  fetch(`${API_BASE}/analyze`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ content }),
@@ -51,7 +51,7 @@ export function uploadLogFileSSE(file, onEvent, onError, onDone) {
   const formData = new FormData()
   formData.append('file', file)
 
-  fetch(`${API_BASE}/api/analyze/upload`, {
+  fetch(`${API_BASE}/analyze/upload`, {
     method: 'POST',
     body: formData,
     signal: controller.signal,
@@ -94,7 +94,7 @@ export function uploadLogFileSSE(file, onEvent, onError, onDone) {
 }
 
 export async function executeCommand(sessionId, command, target = 'shell') {
-  const res = await fetch(`${API_BASE}/api/execute`, {
+  const res = await fetch(`${API_BASE}/execute`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ session_id: sessionId, command, target }),
@@ -103,39 +103,32 @@ export async function executeCommand(sessionId, command, target = 'shell') {
 }
 
 export async function getMonitorData() {
-  const res = await fetch(`${API_BASE}/api/monitor`)
+  const res = await fetch(`${API_BASE}/monitor`)
   return res.json()
 }
 
 export async function getHistory() {
-  const res = await fetch(`${API_BASE}/api/history`)
+  const res = await fetch(`${API_BASE}/history`)
   return res.json()
 }
 
 export async function getHistoryDetail(sessionId) {
-  const res = await fetch(`${API_BASE}/api/history/${sessionId}`)
-  return res.json()
-}
-
-export async function deleteHistory(sessionId) {
-  const res = await fetch(`${API_BASE}/api/history/${sessionId}`, {
-    method: 'DELETE',
-  })
+  const res = await fetch(`${API_BASE}/history/${sessionId}`)
   return res.json()
 }
 
 export async function getDockerContainers() {
-  const res = await fetch(`${API_BASE}/api/docker/containers`)
+  const res = await fetch(`${API_BASE}/docker/containers`)
   return res.json()
 }
 
 export async function getDockerLogs(containerName, tail = 100) {
-  const res = await fetch(`${API_BASE}/api/docker/logs/${containerName}?tail=${tail}`)
+  const res = await fetch(`${API_BASE}/docker/logs/${encodeURIComponent(containerName)}?tail=${tail}`)
   return res.json()
 }
 
 export async function restartDockerContainer(containerName) {
-  const res = await fetch(`${API_BASE}/api/docker/restart/${containerName}`, {
+  const res = await fetch(`${API_BASE}/docker/restart/${encodeURIComponent(containerName)}`, {
     method: 'POST',
   })
   return res.json()

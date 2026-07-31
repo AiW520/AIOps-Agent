@@ -2,22 +2,34 @@ import json
 import os
 from typing import List
 from datetime import datetime
-from backend.config import HISTORY_DIR
+from pathlib import Path
+from uuid import UUID
+
+from backend.config import HISTORY_DIR, MAX_HISTORY_RECORDS
 
 
 class HistoryService:
     def __init__(self):
         os.makedirs(HISTORY_DIR, exist_ok=True)
+        self._history_dir = Path(HISTORY_DIR).resolve()
+
+    def _path_for(self, session_id: str) -> Path:
+        """UUID-only identifiers prevent traversal outside the history directory."""
+        normalized_id = str(UUID(str(session_id)))
+        path = (self._history_dir / f"{normalized_id}.json").resolve()
+        if path.parent != self._history_dir:
+            raise ValueError("invalid session id")
+        return path
 
     def save(self, session_id: str, data: dict):
         data["saved_at"] = datetime.now().isoformat()
-        filepath = os.path.join(HISTORY_DIR, f"{session_id}.json")
+        filepath = self._path_for(session_id)
         with open(filepath, "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False, indent=2)
 
     def load(self, session_id: str) -> dict:
-        filepath = os.path.join(HISTORY_DIR, f"{session_id}.json")
-        if not os.path.exists(filepath):
+        filepath = self._path_for(session_id)
+        if not filepath.exists():
             return {}
         with open(filepath, "r", encoding="utf-8") as f:
             return json.load(f)
@@ -39,13 +51,15 @@ class HistoryService:
                             "error_count": len(data.get("errors", [])),
                             "solution_count": len(data.get("solutions", [])),
                         })
+                        if len(records) >= MAX_HISTORY_RECORDS:
+                            break
                 except Exception:
                     continue
         return records
 
     def delete(self, session_id: str):
-        filepath = os.path.join(HISTORY_DIR, f"{session_id}.json")
-        if os.path.exists(filepath):
+        filepath = self._path_for(session_id)
+        if filepath.exists():
             os.remove(filepath)
 
 

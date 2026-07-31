@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { getHistory, getHistoryDetail, deleteHistory } from '../services/api.js'
+import { getHistory, getHistoryDetail } from '../services/api.js'
 
 export default function HistoryPanel({ onLoadRecord }) {
   const [records, setRecords] = useState([])
@@ -18,16 +18,6 @@ export default function HistoryPanel({ onLoadRecord }) {
       console.error('History fetch error:', e)
     } finally {
       setLoading(false)
-    }
-  }
-
-  const handleDelete = async (sessionId, e) => {
-    e.stopPropagation()
-    try {
-      await deleteHistory(sessionId)
-      setRecords((prev) => prev.filter((r) => r.session_id !== sessionId))
-    } catch (err) {
-      console.error('Delete error:', err)
     }
   }
 
@@ -99,14 +89,7 @@ export default function HistoryPanel({ onLoadRecord }) {
               </div>
             </div>
             <div className="history-right">
-              <span style={{ fontSize: 12, color: '#64748b' }}>点击加载</span>
-              <button
-                className="btn btn-danger"
-                style={{ padding: '4px 12px', fontSize: 12 }}
-                onClick={(e) => handleDelete(record.session_id, e)}
-              >
-                删除
-              </button>
+              <span style={{ fontSize: 12, color: '#64748b' }}>只读，点击加载</span>
             </div>
           </div>
         ))}

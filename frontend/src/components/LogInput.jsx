@@ -1,18 +1,22 @@
-import React, { useRef, useState } from 'react'
-import { uploadLogFileSSE } from '../services/api.js'
+import React, { useRef } from 'react'
 
 export default function LogInput({ value, onChange, onAnalyze, analyzing }) {
   const fileRef = useRef(null)
-  const [uploading, setUploading] = useState(false)
-
   const handleFileUpload = async (e) => {
     const file = e.target.files?.[0]
     if (!file) return
+    if (file.size > 512 * 1024) {
+      window.alert('日志文件不能超过 512 KiB')
+      e.target.value = ''
+      return
+    }
 
+    // The browser-side bound prevents FileReader from retaining an arbitrary file.
     const reader = new FileReader()
     reader.onload = (ev) => {
       onChange(ev.target.result)
     }
+    reader.onerror = () => window.alert('日志文件读取失败')
     reader.readAsText(file)
   }
 

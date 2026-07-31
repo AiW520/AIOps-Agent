@@ -7,7 +7,7 @@ const PRIORITY_LABELS = {
   '低': 'low',
 }
 
-export default function ResultPanel({ errors, rootCauses, solutions, onExecute, analyzing }) {
+export default function ResultPanel({ errors, rootCauses, solutions, analyzing }) {
   return (
     <div className="card" style={{ flex: 1, overflowY: 'auto' }}>
       <div className="card-header">
@@ -100,12 +100,7 @@ export default function ResultPanel({ errors, rootCauses, solutions, onExecute, 
                 <div key={cidx}>
                   <div className="command-block">
                     <code className="command-text">$ {cmd.command}</code>
-                    <button
-                      className="btn-execute"
-                      onClick={() => onExecute(cmd.command, cmd.target)}
-                    >
-                      ▶ 执行
-                    </button>
+                    <span className="command-desc">需通过受控 Runner 审批执行</span>
                   </div>
                   {cmd.description && (
                     <div className="command-desc">{cmd.description}</div>

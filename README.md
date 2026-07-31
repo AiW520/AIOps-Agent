@@ -240,3 +240,17 @@ MIT License - 详见 [LICENSE](LICENSE) 文件
 <img width="1851" height="637" alt="image" src="https://github.com/user-attachments/assets/a5d65413-8d52-481d-aacc-9d92feb1fbfd" />
 
 **Made with ❤️ for AIOps**
+
+---
+
+## Security baseline (v1.1)
+
+This service is now **read-only diagnostics**. `/api/execute`, Docker restart,
+and history deletion requests always return `403`; perform remediation only through an approved,
+audited controlled Runner. Docker inspection accepts only validated container
+names and 1-500 log lines. Log bodies and uploads are capped at 512 KiB, and
+uploads are read in chunks without writing user-supplied filenames to disk.
+
+Set `CORS_ALLOW_ORIGINS` to exact front-end origins in production. Do not use
+wildcard CORS or expose the API directly to the public Internet. The front end
+uses `VITE_API_BASE_URL` when set, otherwise it uses the local `/api` proxy.

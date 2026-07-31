@@ -14,7 +14,6 @@ class CoordinatorAgent:
         self.log_agent = LogAgent()
         self.root_cause_agent = RootCauseAgent()
         self.solution_agent = SolutionAgent()
-        self.active_sessions: Dict[str, Dict[str, Any]] = {}
 
     async def analyze_stream(self, log_content: str) -> AsyncGenerator[dict, None]:
         session_id = str(uuid.uuid4())
@@ -29,7 +28,6 @@ class CoordinatorAgent:
             "solutions": [],
             "steps": [],
         }
-        self.active_sessions[session_id] = session_data
 
         # ========== Step 1: 日志分析 ==========
         step = {
@@ -124,7 +122,9 @@ class CoordinatorAgent:
         }}
 
     def get_session(self, session_id: str) -> Dict[str, Any]:
-        return self.active_sessions.get(session_id, {})
+        # Analysis state is persisted to history on completion; retaining every
+        # completed session in memory would leak unbounded request data.
+        return {}
 
     def execute_command(self, session_id: str, command: str, target: str = "shell") -> dict:
         stdout, stderr, exit_code, success = execution_agent.execute(command, target)
